@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MT Live</title>
+
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MT Live" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #080a12;
+      --surface: #111625;
+      --surface-2: #171e33;
+      --accent: #a855f7;
+      --accent-soft: rgba(168, 85, 247, 0.16);
+      --accent-border: rgba(168, 85, 247, 0.35);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% -5%, color-mix(in srgb, var(--accent) 32%, transparent), transparent 55%),
+        var(--bg);
+      padding: calc(env(safe-area-inset-top) + 16px) 16px 56px;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .tag {
+      display: inline-block;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      user-select: none;
+    }
+
+    .sub {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 900;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .lists-display {
+      display: grid;
+      gap: 10px;
+    }
+
+    .list-box {
+      background: var(--surface-2);
+      border: 1px solid var(--accent-border);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .list-box-title {
+      font-weight: 900;
+      font-size: 0.98rem;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .names-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .name-pill {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .empty-msg {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    /* لوحة الأونر السرية: لا تظهر لأي زائر إطلاقاً */
+    .owner-panel {
+      display: none;
+      margin-top: 18px;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: 22px;
+      padding: 16px;
+    }
+
+    .owner-panel.open {
+      display: block;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-weight: 900;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+
+    input[type="color"] {
+      width: 56px;
+      height: 40px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .swatch {
+      height: 36px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .swatch.active {
+      border-color: #ffffff;
+      transform: scale(1.06);
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .row > *:first-child {
+      flex: 1;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-ghost {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .editor-card {
+      background: var(--bg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .editor-title-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .editor-title-row input {
+      flex: 1;
+    }
+
+    .name-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+      background: var(--surface);
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+
+    .custom-basket {
+      background: var(--bg);
+      border: 1px dashed var(--accent-border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+
+    .basket-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-top: 6px;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    .status {
+      margin-top: 10px;
+      text-align: center;
+      color: var(--success);
+      font-size: 0.84rem;
+      font-weight: 800;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="tag">MT Live</div>
+      <h1 id="mainTitle">MT Live</h1>
+      <p id="subTitle" class="sub">منصة القوائم والأسماء</p>
+    </header>
+
+    <!-- قائمة تعرض القوائم للزوار -->
+    <section class="card">
+      <div class="section-title">
+        <span>القوائم</span>
+      </div>
+      <div id="publicLists" class="lists-display"></div>
+    </section>
+
+    <!-- لوحة الأونر السرية: تظهر فقط بعد إدخال الرمز 1414 -->
+    <section id="ownerPanel" class="owner-panel">
+      <div class="panel-head">
+        <span>لوحة الأونر (الرمز السري: 1414)</span>
+        <button type="button" class="btn btn-danger" onclick="lockOwnerPanel()">إغلاق</button>
+      </div>
+
+      <div class="field">
+        <label>عنوان الموقع والوصف</label>
+        <input id="inpTitle" type="text" placeholder="عنوان الموقع" style="margin-bottom:8px;" />
+        <div class="row">
+          <input id="inpSub" type="text" placeholder="وصف مختصر" />
+          <button type="button" class="btn btn-primary" onclick="saveHeaderInfo()">حفظ العنوان</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>جميع الألوان الجاهزة + لون حر</label>
+        <div id="swatchesBox" class="swatches"></div>
+        <div class="row">
+          <input id="inpHex" type="text" placeholder="#a855f7" />
+          <input id="inpPicker" type="color" onchange="applyPickedColor(this.value)" />
+          <button type="button" class="btn btn-primary" onclick="applyHexInput()">تطبيق</button>
+        </div>
+      </div>
+
+      <!-- قائمة الأونر الخاصة: يختار ويجمع فيها القوائم اللي يبيها -->
+      <div class="field">
+        <label>قائمتي الخاصة (أحط فيها القوائم اللي أبيها)</label>
+        <div class="row">
+          <select id="selectCustomList"></select>
+          <button type="button" class="btn btn-primary" onclick="addToOwnerCustomList()">إضافة لقائمتي</button>
+        </div>
+        <div id="ownerCustomBasket" class="custom-basket"></div>
+      </div>
+
+      <div class="field">
+        <label>إنشاء قائمة جديدة</label>
+        <div class="row">
+          <input id="inpNewList" type="text" placeholder="اكتب اسم القائمة الجديدة..." />
+          <button type="button" class="btn btn-primary" onclick="addNewList()">إنشاء قائمة</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>تعديل أسماء القوائم / حذف قوائم / إضافة وحذف وتعديل أسماء</label>
+        <div id="ownerEditor"></div>
+      </div>
+
+      <div class="row" style="margin-top:12px;">
+        <button type="button" class="btn btn-ghost" onclick="copyStateCode()">نسخ كود الإعدادات</button>
+      </div>
+
+      <div id="statusMsg" class="status"></div>
+    </section>
+  </div>
+
+  <script>
+    const SECRET_CODE = "1414";
+    const STORAGE_KEY = "MT_LIVE_OWNER_PANEL_V2";
+
+    const PALETTE = [
+      { name: "بنفسجي", hex: "#a855f7" },
+      { name: "أحمر", hex: "#ef4444" },
+      { name: "ذهبي", hex: "#eab308" },
+      { name: "زمردي", hex: "#10b981" },
+      { name: "سماوي", hex: "#06b6d4" },
+      { name: "أزرق", hex: "#3b82f6" },
+      { name: "وردي", hex: "#ec4899" },
+      { name: "برتقالي", hex: "#f97316" },
+      { name: "ليموني", hex: "#84cc16" },
+      { name: "نيلي", hex: "#6366f1" },
+      { name: "قرمزي", hex: "#e11d48" },
+      { name: "فيروزي", hex: "#14b8a6" }
+    ];
+
+    const DEFAULT_STATE = {
+      title: "MT Live",
+      sub: "منصة القوائم والأسماء",
+      accent: "#a855f7",
+      lists: [],
+      customSelected: []
+    };
+
+    let state = loadState();
+    let isUnlocked = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          title: parsed.title || "MT Live",
+          sub: parsed.sub || "منصة القوائم والأسماء",
+          accent: parsed.accent || "#a855f7",
+          lists: Array.isArray(parsed.lists) ? parsed.lists : [],
+          customSelected: Array.isArray(parsed.customSelected) ? parsed.customSelected : []
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function persistState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function notify(msg) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = msg;
+      setTimeout(() => {
+        if (el.textContent === msg) el.textContent = "";
+      }, 2500);
+    }
+
+    function renderAll() {
+      document.documentElement.style.setProperty("--accent", state.accent);
+      document.getElementById("mainTitle").textContent = state.title;
+      document.getElementById("subTitle").textContent = state.sub;
+      document.title = state.title;
+
+      const publicBox = document.getElementById("publicLists");
+      if (!state.lists.length) {
+        publicBox.innerHTML = `<div class="empty-msg">لا توجد قوائم مضافة حالياً.</div>`;
+      } else {
+        publicBox.innerHTML = state.lists.map(lst => `
+          <div class="list-box">
+            <div class="list-box-title">${escapeHtml(lst.name)}</div>
+            <div class="names-wrap">
+              ${
+                lst.names.length
+                  ? lst.names.map(nm => `<span class="name-pill">${escapeHtml(nm)}</span>`).join("")
+                  : `<span class="empty-msg">لا توجد أسماء داخل هذه القائمة.</span>`
+              }
+            </div>
+          </div>
+        `).join("");
+      }
+
+      if (isUnlocked) {
+        renderOwnerEditor();
+      }
+    }
+
+    function openOwnerWithSecret() {
+      if (isUnlocked) {
+        document.getElementById("ownerPanel").classList.add("open");
+        renderOwnerEditor();
+        return;
+      }
+      const code = prompt("أدخل الرمز السري للأونر:");
+      if (code === null) return;
+      if (code.trim() === SECRET_CODE) {
+        isUnlocked = true;
+        document.getElementById("ownerPanel").classList.add("open");
+        renderOwnerEditor();
+      } else {
+        alert("الرمز السري غير صحيح.");
+      }
+    }
+
+    function lockOwnerPanel() {
+      isUnlocked = false;
+      document.getElementById("ownerPanel").classList.remove("open");
+      if (window.location.hash === "#1414" || window.location.hash === "#owner") {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    }
+
+    function renderOwnerEditor() {
+      document.getElementById("inpTitle").value = state.title;
+      document.getElementById("inpSub").value = state.sub;
+      document.getElementById("inpHex").value = state.accent;
+      document.getElementById("inpPicker").value = state.accent;
+
+      document.getElementById("swatchesBox").innerHTML = PALETTE.map(c => `
+        <button
+          type="button"
+          class="swatch ${state.accent.toLowerCase() === c.hex.toLowerCase() ? "active" : ""}"
+          style="background:${c.hex}"
+          title="${c.name}"
+          onclick="setColor('${c.hex}')"
+        ></button>
+      `).join("");
+
+      // تحديث قائمة اختيار القوائم لقائمتي الخاصة
+      const sel = document.getElementById("selectCustomList");
+      if (!state.lists.length) {
+        sel.innerHTML = `<option value="">أنشئ قائمة أولاً</option>`;
+      } else {
+        sel.innerHTML = state.lists.map((lst, idx) => `<option value="${idx}">${escapeHtml(lst.name)}</option>`).join("");
+      }
+
+      // تنظيف الفهارس غير الموجودة وعرض القوائم المختارة للأونر
+      state.customSelected = state.customSelected.filter(idx => state.lists[idx] !== undefined);
+      const basket = document.getElementById("ownerCustomBasket");
+      if (!state.customSelected.length) {
+        basket.innerHTML = `<div class="empty-msg">اختر أي قائمة من الأعلى وأضفها هنا لقائمتك الخاصة.</div>`;
+      } else {
+        basket.innerHTML = state.customSelected.map(idx => {
+          const lst = state.lists[idx];
+          return `
+            <div class="basket-item">
+              <span>${escapeHtml(lst.name)} (${lst.names.length})</span>
+              <button type="button" class="btn btn-danger" style="padding:5px 10px;font-size:0.78rem;" onclick="removeFromOwnerCustomList(${idx})">إزالة</button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const editor = document.getElementById("ownerEditor");
+      if (!state.lists.length) {
+        editor.innerHTML = `<div class="empty-msg">أنشئ قائمة جديدة من الأعلى لتعديل اسمها أو إضافة أسماء بداخلها.</div>`;
+        return;
+      }
+
+      editor.innerHTML = state.lists.map((lst, lIdx) => `
+        <div class="editor-card">
+          <div class="editor-title-row">
+            <input type="text" id="editListTitle_${lIdx}" value="${escapeHtml(lst.name)}" placeholder="اسم القائمة" />
+            <button type="button" class="btn btn-ghost" onclick="renameList(${lIdx})">تعديل الاسم</button>
+            <button type="button" class="btn btn-danger" onclick="deleteList(${lIdx})">حذف</button>
+          </div>
+
+          <div class="row">
+            <input type="text" id="addNameInp_${lIdx}" placeholder="أضف اسماً جديداً داخل القائمة..." />
+            <button type="button" class="btn btn-primary" onclick="addName(${lIdx})">إضافة اسم</button>
+          </div>
+
+          ${lst.names.map((nm, nIdx) => `
+            <div class="name-row">
+              <input type="text" id="nameVal_${lIdx}_${nIdx}" value="${escapeHtml(nm)}" style="padding:7px 9px;font-size:0.84rem;" />
+              <button type="button" class="btn btn-ghost" style="padding:7px 10px;" onclick="saveName(${lIdx}, ${nIdx})">حفظ</button>
+              <button type="button" class="btn btn-danger" style="padding:7px 10px;" onclick="deleteName(${lIdx}, ${nIdx})">حذف</button>
+            </div>
+          `).join("")}
+        </div>
+      `).join("");
+    }
+
+    function addToOwnerCustomList() {
+      const sel = document.getElementById("selectCustomList");
+      if (sel.value === "") return;
+      const idx = Number(sel.value);
+      if (state.lists[idx] === undefined) return;
+      if (!state.customSelected.includes(idx)) {
+        state.customSelected.push(idx);
+        persistState();
+        renderOwnerEditor();
+        notify("تمت إضافة القائمة لقائمتك الخاصة ✓");
+      } else {
+        notify("القائمة موجودة مسبقاً في قائمتك الخاصة");
+      }
+    }
+
+    function removeFromOwnerCustomList(idx) {
+      state.customSelected = state.customSelected.filter(i => i !== idx);
+      persistState();
+      renderOwnerEditor();
+      notify("تمت الإزالة من قائمتك الخاصة ✓");
+    }
+
+    function saveHeaderInfo() {
+      const t = document.getElementById("inpTitle").value.trim();
+      const s = document.getElementById("inpSub").value.trim();
+      state.title = t || "MT Live";
+      state.sub = s || "منصة القوائم والأسماء";
+      persistState();
+      renderAll();
+      notify("تم حفظ العنوان ✓");
+    }
+
+    function setColor(hex) {
+      state.accent = hex;
+      persistState();
+      renderAll();
+      notify("تم تغيير اللون ✓");
+    }
+
+    function applyPickedColor(hex) {
+      if (/^#[0-9A-Fa-f]{6}$/.test(hex)) {
+        state.accent = hex;
+        persistState();
+        renderAll();
+        notify("تم تطبيق اللون ✓");
+      }
+    }
+
+    function applyHexInput() {
+      const val = document.getElementById("inpHex").value.trim();
+      if (!/^#[0-9A-Fa-f]{6}$/.test(val)) {
+        notify("اكتب كود HEX صحيح مثل #a855f7");
+        return;
+      }
+      state.accent = val;
+      persistState();
+      renderAll();
+      notify("تم تطبيق اللون ✓");
+    }
+
+    function addNewList() {
+      const inp = document.getElementById("inpNewList");
+      const name = inp.value.trim();
+      if (!name) return;
+      state.lists.push({ name, names: [] });
+      inp.value = "";
+      persistState();
+      renderAll();
+      notify("تم إنشاء القائمة ✓");
+    }
+
+    function renameList(lIdx) {
+      const inp = document.getElementById(`editListTitle_${lIdx}`);
+      const newName = inp.value.trim();
+      if (!newName || !state.lists[lIdx]) return;
+      state.lists[lIdx].name = newName;
+      persistState();
+      renderAll();
+      notify("تم تعديل اسم القائمة ✓");
+    }
+
+    function deleteList(lIdx) {
+      if (!state.lists[lIdx]) return;
+      state.lists.splice(lIdx, 1);
+      state.customSelected = state.customSelected
+        .filter(i => i !== lIdx)
+        .map(i => (i > lIdx ? i - 1 : i));
+      persistState();
+      renderAll();
+      notify("تم حذف القائمة ✓");
+    }
+
+    function addName(lIdx) {
+      const inp = document.getElementById(`addNameInp_${lIdx}`);
+      const val = inp.value.trim();
+      if (!val || !state.lists[lIdx]) return;
+      state.lists[lIdx].names.push(val);
+      inp.value = "";
+      persistState();
+      renderAll();
+      notify("تمت إضافة الاسم ✓");
+    }
+
+    function saveName(lIdx, nIdx) {
+      const inp = document.getElementById(`nameVal_${lIdx}_${nIdx}`);
+      const val = inp.value.trim();
+      if (!val || !state.lists[lIdx] || state.lists[lIdx].names[nIdx] === undefined) return;
+      state.lists[lIdx].names[nIdx] = val;
+      persistState();
+      renderAll();
+      notify("تم تعديل الاسم ✓");
+    }
+
+    function deleteName(lIdx, nIdx) {
+      if (!state.lists[lIdx] || state.lists[lIdx].names[nIdx] === undefined) return;
+      state.lists[lIdx].names.splice(nIdx, 1);
+      persistState();
+      renderAll();
+      notify("تم حذف الاسم ✓");
+    }
+
+    function copyStateCode() {
+      const code = `const DEFAULT_STATE = ${JSON.stringify(state, null, 2)};`;
+      navigator.clipboard?.writeText(code);
+      notify("تم نسخ كود الإعدادات ✓");
+    }
+
+    let holdTimer = null;
+    const titleEl = document.getElementById("mainTitle");
+    titleEl.addEventListener("touchstart", () => {
+      holdTimer = setTimeout(openOwnerWithSecret, 1100);
+    }, { passive: true });
+    titleEl.addEventListener("touchend", () => clearTimeout(holdTimer));
+    titleEl.addEventListener("mousedown", () => {
+      holdTimer = setTimeout(openOwnerWithSecret, 1100);
+    });
+    titleEl.addEventListener("mouseup", () => clearTimeout(holdTimer));
+
+    function checkHashTrigger() {
+      if (window.location.hash === "#1414" || window.location.hash === "#owner") {
+        openOwnerWithSecret();
+      }
+    }
+
+    window.addEventListener("hashchange", checkHashTrigger);
+
+    renderAll();
+    checkHashTrigger();
+  </script>
+</body>
+</html>
